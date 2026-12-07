@@ -13,7 +13,8 @@ import TokenSelect from './token-select';
 
 import Minus from '@/components/ui/svg/minus.svg';
 import Plus from '@/components/ui/svg/plus.svg';
-import { useActiveToken } from '@/hooks/useActiveToken';
+import { useActiveToken, useKeepActiveToken } from '@/hooks/useActiveToken';
+import { useGameState } from '@/hooks/useGameState';
 import { useTokensBalances } from '@/hooks/useTokensBalances';
 import { maxValueChecker } from '@/lib/max-value-checker';
 import { cn, formatWithComma } from '@/lib/utils';
@@ -43,6 +44,7 @@ export default function BetCalculator({
   const { isConnected } = useAccount();
   const { tokens } = useTokensBalances();
   const { activeToken, setActiveToken } = useActiveToken();
+  const { isPlaying: betPending } = useGameState();
   const decimals = activeToken?.decimals ?? 6;
 
   const [formattedBalance, setFormattedBalance] = useState('0');
@@ -65,11 +67,7 @@ export default function BetCalculator({
     [decimals, activeToken?.balance, maxAmount, formattedBalance],
   );
 
-  useEffect(() => {
-    if (tokens && tokens.length > 0) {
-      setActiveToken(tokens[0]);
-    }
-  }, [setActiveToken, tokens]);
+  useKeepActiveToken(tokens);
 
   useEffect(() => {
     if (maxAmount && parsedBetAmount > maxAmount) {
@@ -231,6 +229,8 @@ export default function BetCalculator({
   };
 
   const handleTokenChange = (symbol: string) => {
+    // The result of a pending bet is shown in its own token: don't switch mid-bet.
+    if (betPending) return;
     const foundToken = tokens?.find((t) => t.symbol == symbol);
     setActiveToken(foundToken ?? null);
   };

@@ -239,7 +239,7 @@ export const LimboPage = () => {
             setBetAmount={setBetAmount}
             numOfBets={numOfBets}
             setNumOfBets={setNumOfBets}
-            recentWin={parseFloat(String(visibleRatings?.[0]?.payout || 0))}
+            recentWin={+winAmount}
             onBet={handleBet}
             gameIsRunning={gameIsRunning}
             setGameIsRunning={setGameIsRunning}

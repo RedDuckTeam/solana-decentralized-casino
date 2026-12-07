@@ -25,8 +25,9 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip.tsx';
 import { chipsSequence, rouletteChipsConfig } from '@/constants/roulette';
-import { useActiveToken } from '@/hooks/useActiveToken';
+import { useActiveToken, useKeepActiveToken } from '@/hooks/useActiveToken';
 import { useCalculatorControls } from '@/hooks/useGameControls';
+import { useGameState } from '@/hooks/useGameState';
 import { useTokensBalances } from '@/hooks/useTokensBalances';
 import { chipValueUnits, getRoundBet } from '@/lib/parseRouletteBets';
 import { cn, formatWithComma } from '@/lib/utils';
@@ -69,6 +70,7 @@ export default function RouletteCalculator({
   const { tokens } = useTokensBalances();
   const { bets, clear } = useContext(RouletteContext);
   const { activeToken, setActiveToken } = useActiveToken();
+  const { isPlaying: betPending } = useGameState();
   const [formattedBalance, setFormattedBalance] = useState('0');
 
   const decimals = activeToken?.decimals ?? 6;
@@ -106,11 +108,7 @@ export default function RouletteCalculator({
     setRoundBet(roundBet);
   }, [roundBet, setRoundBet]);
 
-  useEffect(() => {
-    if (tokens && tokens.length > 0) {
-      setActiveToken(tokens[0]);
-    }
-  }, [setActiveToken, tokens]);
+  useKeepActiveToken(tokens);
 
   useEffect(() => {
     setFormattedBalance(formatUnits(activeToken?.balance || 0n, decimals));
@@ -136,6 +134,8 @@ export default function RouletteCalculator({
   };
 
   const handleTokenChange = (symbol: string) => {
+    // The result of a pending bet is shown in its own token: don't switch mid-bet.
+    if (betPending) return;
     const foundToken = tokens?.find((t) => t.symbol == symbol);
     setActiveToken(foundToken ?? null);
     clear();
