@@ -1,0 +1,20 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "programId": "HaqAqZEsWebUbt2E3XGZ5pR4VAPuWGZesKXRXBsUd8Uk",
+  "admin": "2ZcFYW8qUJ6gsqPVceMxTrxhWWMqKyZ6YskubCQNvnAW",
+  "deployedAt": "2026-12-07T12:41:24.940Z",
+  "programSha256": "8d2863ea53742ecd6ca04adda79d42a803a287fbcd917c34a16acdb6b100970a",
+  "tokens": [
+    {
+      "mint": "4Q7rz9QyNtU3AMo7XGdw4h2LaFWNCEmzNivxfALBbnX1",
+      "symbol": "TUSD",
+      "decimals": 6
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "decimals": 9
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  program:
+    name: Program unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Game math and RTP
+        run: cargo test -p casino --lib
+
+  integration:
+    name: SBPF v3 build and integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the Agave CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - name: Build the program (SBPF v3)
+        run: npm run build:program
+      - name: Fetch the ORAO VRF program from devnet
+        run: npm run fetch:orao
+      - name: Integration tests
+        run: npm test
+
+  app:
+    name: SDK, scripts and app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type-check SDK, tests and scripts
+        run: npm run typecheck
+      - name: Lint app
+        run: npm run lint -w @casino/app
+      - name: Build app
+        run: npm run build -w @casino/app

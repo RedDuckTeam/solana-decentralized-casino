@@ -1,0 +1,14 @@
+.anchor
+.DS_Store
+target
+!target/deploy/.gitkeep
+node_modules
+dist
+*.log
+.env
+.env.local
+test-ledger
+tests/fixtures/*.so
+tests/fixtures/*.json
+!tests/fixtures/.gitkeep
+.localnet

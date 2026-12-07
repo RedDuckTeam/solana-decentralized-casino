@@ -1,0 +1,43 @@
+{
+  "name": "solana-decentralized-casino",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "sdk",
+    "app"
+  ],
+  "scripts": {
+    "build:program": "cd programs/casino && cargo build-sbf --arch v3",
+    "build:idl": "anchor idl build -p casino -o target/idl/casino.json -t target/types/casino.ts && cp target/idl/casino.json sdk/src/idl/casino.json && cp target/types/casino.ts sdk/src/idl/casino.ts",
+    "fetch:orao": "solana program dump -u devnet VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y tests/fixtures/orao_vrf.so",
+    "test:unit": "cargo test -p casino --lib",
+    "test": "vitest run",
+    "keeper": "tsx keeper/index.ts",
+    "localnet": "bash scripts/localnet.sh",
+    "local:fulfiller": "tsx scripts/local-fulfiller.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "smoke": "tsx scripts/smoke.ts",
+    "dev": "npm run dev -w @casino/app",
+    "build:app": "npm run build -w @casino/app",
+    "deploy": "tsx scripts/deploy.ts",
+    "faucet": "tsx scripts/faucet.ts",
+    "e2e": "tsx e2e/devnet.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.4"
+  },
+  "devDependencies": {
+    "@solana/kit": "^8.6.0",
+    "@types/node": "^22.10.0",
+    "litesvm": "^1.6.3",
+    "playwright": "^1.59.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
